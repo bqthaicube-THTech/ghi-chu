@@ -25,4 +25,6 @@ Kho này không chứa ghi chú nào. Ghi chú nằm trên trình duyệt, hoặ
 
 Muốn đổi mã PIN: trong Apps Script chọn hàm `datLaiPin` rồi bấm **Chạy**, sau đó kết nối lại từ web với mã mới. Mỗi máy khác sẽ hỏi lại mã PIN.
 
+Tự sao lưu 2 lần mỗi ngày: trong Apps Script mở **Trình kích hoạt** (biểu tượng đồng hồ), thêm hai trình kích hoạt cho hàm `saoLuu`, loại theo thời gian, hẹn hằng ngày lúc 7 đến 8 giờ sáng và 7 đến 8 giờ tối. Mỗi lần chạy tạo một trang ẩn "Sao lưu ...", giữ 14 bản gần nhất.
+
 Nhập sai mã PIN 5 lần, sổ sẽ khóa 10 phút. Giữ kín link có mã sổ (phần sau dấu #).

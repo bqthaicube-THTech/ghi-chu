@@ -92,3 +92,14 @@ function viec_(viec, dl) {
   }
   throw new Error('Không rõ việc cần làm');
 }
+
+// Sao lưu tự động: chép trang "Ghi chú" thành một trang "Sao lưu ..." và giữ 14 bản gần nhất (7 ngày nếu chạy 2 lần mỗi ngày).
+// Hẹn giờ trong mục Trình kích hoạt: hàm saoLuu, theo thời gian, hằng ngày, 7 đến 8 giờ sáng và 7 đến 8 giờ tối.
+function saoLuu() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ten = 'Sao lưu ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+  const ban = ghiChu_().copyTo(ss).setName(ten);
+  ban.hideSheet();
+  const cu = ss.getSheets().filter(s => s.getName().indexOf('Sao lưu ') === 0).sort((a, b) => a.getName() < b.getName() ? 1 : -1);
+  cu.slice(14).forEach(s => ss.deleteSheet(s));
+}
