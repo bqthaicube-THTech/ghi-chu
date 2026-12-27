@@ -137,7 +137,7 @@ dialog::backdrop{background:rgb(40 12 4/.6)}
 <h2 id="st">Đồng bộ điện thoại và máy tính</h2>
 <p id="sx">Ghi chú sẽ lưu vào một Google Sheet của bạn. Cài một lần theo <a href="https://github.com/bqthaicube-THTech/ghi-chu#dong-bo" target="_blank" rel="noopener">hướng dẫn này</a>, rồi dán link ứng dụng web vào đây.</p>
 <label id="sul">Link ứng dụng web<input id="surl" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
-<label id="spl">Mã PIN<input id="spin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label>
+<label id="spl">Mã PIN<small style="font-weight:400;color:var(--soft)">Lần đầu kết nối, mã bạn nhập (4 đến 12 chữ số) sẽ thành mã PIN của sổ.</small><input id="spin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label>
 <p id="se" role="alert"></p>
 <div id="son" hidden><p>Mở link này trên điện thoại rồi nhập mã PIN là xong:</p><p class="lk" id="slink"></p></div>
 <div class="bar"><button type="button" id="soff" hidden>Ngắt đồng bộ máy này</button><button type="button" id="scopy" hidden>Sao chép link</button><button type="button" id="sno">Để sau</button><button id="sok" class="pri">Kết nối</button></div>
@@ -338,9 +338,9 @@ const SO=/^[\w-]{40,120}$/;let sync=false,so='',pin='',gen=0,pulling=false,lastP
 const cache=()=>store.set('ghichu:so',Object.fromEntries(server));
 async function remote(viec,dl,key=so,code=pin){let o;
  try{const r=await fetch(`https://script.google.com/macros/s/${key}/exec`,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pin:code,viec,dl:dl||{}})});o=await r.json()}catch{throw{code:'unavailable'}}
- if(o?.loi){const m=String(o.loi);throw{code:m==='PIN'?'pin':m==='KHOA'?'lock':m==='CHUA_DOI_PIN'?'nopin':m==='DAI'?'invalid_argument':'unavailable',m}}
+ if(o?.loi){const m=String(o.loi);throw{code:m==='PIN'?'pin':m==='KHOA'?'lock':m==='CHUA_DAT_PIN'?'nopin':m==='DAI'?'invalid_argument':'unavailable',m}}
  return o?.ok}
-const MSG={pin:'Mã PIN chưa đúng.',lock:'Nhập sai quá nhiều lần. Hãy đợi 10 phút rồi thử lại.',nopin:'Bạn chưa đổi mã PIN trong Apps Script. Đổi MA_PIN, lưu, rồi Triển khai lại phiên bản mới.',unavailable:'Chưa kết nối được. Hãy kiểm tra link và mạng rồi thử lại.'};
+const MSG={pin:'Mã PIN chưa đúng.',lock:'Nhập sai quá nhiều lần. Hãy đợi 10 phút rồi thử lại.',nopin:'Sổ chưa có mã PIN. Hãy nhập mã PIN mới (4 đến 12 chữ số).',unavailable:'Chưa kết nối được. Hãy kiểm tra link và mạng rồi thử lại.'};
 function ask(code){syncUI(MSG[code]||'');if(!$('sd').open)$('sd').showModal();(so?$('spin'):$('surl')).focus()}
 function syncUI(err){const on=!!so;$('se').textContent=err||'';$('sul').hidden=on;$('son').hidden=!on||!pin||!!err;$('soff').hidden=!on;$('scopy').hidden=!on||!pin||!!err;
  $('st').textContent=on?(pin&&!err?'Đang đồng bộ':'Nhập mã PIN để mở sổ'):'Đồng bộ điện thoại và máy tính';$('sx').hidden=on;$('spl').hidden=on&&pin&&!err;$('sok').hidden=on&&pin&&!err;$('sno').textContent=on&&pin&&!err?'Đóng':'Để sau';

@@ -1,7 +1,8 @@
 // Sổ ghi chú: lưu ghi chú vào Google Sheet này để web đồng bộ giữa các máy.
-// 1. Đổi mã PIN bên dưới (4 đến 12 chữ số, đừng dùng mã dễ đoán).
-// 2. Bấm Triển khai > Triển khai mới > Ứng dụng web. Thực thi với tư cách: Tôi. Ai có quyền truy cập: Bất kỳ ai.
-const MA_PIN = '0000';
+// Triển khai: Triển khai > Triển khai mới > Ứng dụng web. Thực thi với tư cách: Tôi. Ai có quyền truy cập: Bất kỳ ai.
+// Mã PIN: lần đầu kết nối từ web, mã bạn nhập sẽ thành mã PIN của sổ.
+// Muốn đặt lại mã PIN: chạy hàm datLaiPin trong Apps Script, rồi kết nối lại từ web với mã mới.
+function datLaiPin() { PropertiesService.getScriptProperties().deleteProperty('PIN'); }
 
 const COT = ['Mã', 'Cập nhật', 'Ngày ghi', 'Danh mục', 'Nội dung', 'Ghi thêm', 'Trạng thái', 'Dữ liệu'];
 const ID = /^[\w-]{1,60}$/;
@@ -33,11 +34,15 @@ function doPost(e) {
     const q = JSON.parse(e.postData.contents);
     const p = PropertiesService.getScriptProperties();
     if (Date.now() < Number(p.getProperty('khoa') || 0)) return tra_({ loi: 'KHOA' });
-    if (MA_PIN === '0000' || String(q.pin) !== MA_PIN) {
+    const pin = String(q.pin || '');
+    let ma = p.getProperty('PIN');
+    if (!ma && q.viec === 'thu' && /^\d{4,12}$/.test(pin)) { p.setProperty('PIN', pin); ma = pin; }
+    if (!ma) return tra_({ loi: 'CHUA_DAT_PIN' });
+    if (pin !== ma) {
       const sai = Number(p.getProperty('sai') || 0) + 1;
       if (sai >= 5) { p.setProperty('khoa', String(Date.now() + 10 * 60 * 1000)); p.setProperty('sai', '0'); }
       else p.setProperty('sai', String(sai));
-      return tra_({ loi: MA_PIN === '0000' ? 'CHUA_DOI_PIN' : 'PIN' });
+      return tra_({ loi: 'PIN' });
     }
     p.setProperty('sai', '0');
     const lock = LockService.getScriptLock();
