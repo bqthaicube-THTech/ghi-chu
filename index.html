@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <title>Ghi chú cá nhân</title>
-<meta name="claude:search" content="A personal quick-capture notebook in Vietnamese. Type or dictate a thought on a squared school-paper sheet under a glowing lightbulb, and Claude files it under a category and shortens long ones. Filter by category, #hashtag or time, search, pin, edit, add follow-up entries, mark done, delete with undo, or export to Excel. Warm coral header above sticky-note cards coloured by category. Also called: ghi chú, sổ tay ý tưởng, notes app, idea inbox, like Google Keep.">
+<meta name="claude:search" content="A personal quick-capture notebook in Vietnamese. Type or dictate a thought on a squared school-paper sheet under a glowing lightbulb, and the notebook files it under a category and shortens long ones; it can sync across phone and computer through the owner's Google Sheet. Filter by category, #hashtag or time, search, pin, edit, add follow-up entries, mark done, delete with undo, or export to Excel. Warm coral header above sticky-note cards coloured by category. Also called: ghi chú, sổ tay ý tưởng, notes app, idea inbox, like Google Keep.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Patrick+Hand&display=swap">
 <style>
@@ -88,6 +88,10 @@ dialog::backdrop{background:rgb(40 12 4/.6)}
 .pri{margin-left:auto}
 #toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 8px 6px 20px;display:flex;align-items:center;gap:8px;min-height:52px;width:max-content;max-width:calc(100vw - 24px);z-index:5;box-shadow:0 12px 28px -10px rgb(0 0 0/.5)}
 #toast button{text-decoration:underline;font-weight:700}
+.sbox{padding:22px 22px 0}.sbox h2{font-size:22px;margin:0 0 6px}.sbox p{margin:0 0 12px;color:var(--soft)}.sbox a{color:inherit}
+.sbox label{display:grid;gap:6px;font-weight:600;margin:0 0 14px}.sbox input{min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--ctl);padding:0 12px;font-size:16px}
+#se{color:var(--red);font-weight:600}.lk{font-weight:600;color:var(--ink)!important;overflow-wrap:anywhere;background:var(--ctl);border-radius:12px;padding:10px 12px}.sbox .bar{margin:8px -22px 0;padding-inline:14px}
+#syncs{display:inline-flex;align-items:center;gap:8px}#syncs::before{content:"";width:10px;height:10px;border-radius:50%;background:#2fb36b}#syncs.off::before{background:var(--hot)}
 @media(pointer:coarse){.pc{display:none}}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.art{display:none}}
 @media(max-width:600px){.oly{padding-left:46px;padding-right:12px;background-position:34px 0,0 0,2px 0,0 0,-6px 0}#draft{height:200px}.go{flex:1}#empty{grid-template-columns:minmax(0,1fr);padding:22px}#empty::before{grid-row:auto}}
@@ -122,13 +126,22 @@ dialog::backdrop{background:rgb(40 12 4/.6)}
 <div id="filters"></div><button id="tidy" class="chip" style="margin:-8px 0 20px" hidden></button></div>
 <div id="empty" role="status"><h2>Đang mở sổ…</h2><p></p></div>
 <div id="list"></div>
-<div id="files" class="view" style="margin-top:28px"><button id="export" class="chip" hidden></button><button id="backup" class="chip" hidden>Sao lưu sổ</button><button id="restore" class="chip">Khôi phục từ bản sao lưu</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+<div id="files" class="view" style="margin-top:28px"><button id="export" class="chip" hidden></button><button id="backup" class="chip" hidden>Sao lưu sổ</button><button id="sync" class="chip" hidden>Đồng bộ điện thoại và máy tính</button><button id="restore" class="chip">Khôi phục từ bản sao lưu</button><input id="file" type="file" accept=".json,application/json" hidden></div>
 <p id="where" style="font-size:14px;color:var(--soft);max-width:65ch" hidden></p>
 </div></main>
 <dialog id="dlg" aria-label="Sửa ghi chú"><textarea id="edit" class="oly" aria-label="Nội dung ghi chú"></textarea>
 <p id="dsum" hidden></p><div class="catrow"><label for="cat">Danh mục</label><input id="cat" list="cats" autocomplete="off" maxlength="30" placeholder="Để trống để sổ tự xếp"><datalist id="cats"></datalist></div>
 <div class="adds"><h2>Ghi thêm về ý này</h2><ul id="adds"></ul><form class="more" id="more"><input id="add" autocomplete="off" aria-label="Ghi thêm" placeholder="Nghĩ thêm được gì?"><button>Thêm</button></form></div>
 <div class="bar"><button id="copy">Sao chép</button><button id="del">Xóa</button><button id="close" class="pri">Lưu và đóng</button></div></dialog>
+<dialog id="sd" aria-label="Đồng bộ ghi chú"><form id="sf" class="sbox">
+<h2 id="st">Đồng bộ điện thoại và máy tính</h2>
+<p id="sx">Ghi chú sẽ lưu vào một Google Sheet của bạn. Cài một lần theo <a href="https://github.com/bqthaicube-THTech/ghi-chu#dong-bo" target="_blank" rel="noopener">hướng dẫn này</a>, rồi dán link ứng dụng web vào đây.</p>
+<label id="sul">Link ứng dụng web<input id="surl" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+<label id="spl">Mã PIN<input id="spin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label>
+<p id="se" role="alert"></p>
+<div id="son" hidden><p>Mở link này trên điện thoại rồi nhập mã PIN là xong:</p><p class="lk" id="slink"></p></div>
+<div class="bar"><button type="button" id="soff" hidden>Ngắt đồng bộ máy này</button><button type="button" id="scopy" hidden>Sao chép link</button><button type="button" id="sno">Để sau</button><button id="sok" class="pri">Kết nối</button></div>
+</form></dialog>
 <div id="toast" role="status" hidden><span></span><button>Hoàn tác</button></div>
 <script>
 {
@@ -152,11 +165,12 @@ function write(id,d){box[id]={...d,up:Math.max(Date.now(),(get(id)?.up||0)+1)};
 async function flush(){
  if(busy||!ready)return;busy=true;
  try{for(let id;id=Object.keys(box)[0];){const d=box[id],s=server.get(id);
-  if(!(s&&s.up>d.up)){if(d.gone)await col.doc(id).delete();else await col.doc(id).set(d)}
+  if(!(s&&s.up>d.up)){if(d.gone)await col.doc(id).delete(d.up);else await col.doc(id).set(d)}
   if(box[id]===d){if(d.gone)server.delete(id);else if(!(s&&s.up>d.up))server.set(id,d);delete box[id]}
-  store.set('ghichu:cho',box);tries=0;render()}
-  warn('')}
+  store.set('ghichu:cho',box);tries=0;gen++;render()}
+  if(sync)cache();warn('')}
  catch(e){const c=e?.code;
+  if(c==='pin'||c==='lock'||c==='nopin'){busy=false;ask(c);return}
   if(c==='quota_exceeded')warn('Sổ đã đầy nên chưa lưu được. Hãy xóa bớt ghi chú cũ.');
   else if(c==='invalid_argument')warn('Có ghi chú chưa lưu được, có thể vì quá dài hoặc bạn chỉ có quyền xem. Nội dung vẫn được giữ trên trình duyệt này.');
   else{warn('Chưa lưu lên được. Ghi chú đang giữ tạm trên trình duyệt này và sẽ tự lưu lại.');setTimeout(flush,Math.min(60000,2000*2**tries++))}}
@@ -319,14 +333,58 @@ addEventListener('online',()=>flush());
 
 const where=t=>{$('where').textContent=t;$('where').hidden=false};
 // opened as an ordinary web page: the notebook lives in this browser
+// sync: notes kept in the owner's Google Sheet through their Apps Script web app, unlocked with a PIN
+const SO=/^[\w-]{40,120}$/;let sync=false,so='',pin='',gen=0,pulling=false,lastPull=0;
+const cache=()=>store.set('ghichu:so',Object.fromEntries(server));
+async function remote(viec,dl,key=so,code=pin){let o;
+ try{const r=await fetch(`https://script.google.com/macros/s/${key}/exec`,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pin:code,viec,dl:dl||{}})});o=await r.json()}catch{throw{code:'unavailable'}}
+ if(o?.loi){const m=String(o.loi);throw{code:m==='PIN'?'pin':m==='KHOA'?'lock':m==='CHUA_DOI_PIN'?'nopin':m==='DAI'?'invalid_argument':'unavailable',m}}
+ return o?.ok}
+const MSG={pin:'Mã PIN chưa đúng.',lock:'Nhập sai quá nhiều lần. Hãy đợi 10 phút rồi thử lại.',nopin:'Bạn chưa đổi mã PIN trong Apps Script. Đổi MA_PIN, lưu, rồi Triển khai lại phiên bản mới.',unavailable:'Chưa kết nối được. Hãy kiểm tra link và mạng rồi thử lại.'};
+function ask(code){syncUI(MSG[code]||'');if(!$('sd').open)$('sd').showModal();(so?$('spin'):$('surl')).focus()}
+function syncUI(err){const on=!!so;$('se').textContent=err||'';$('sul').hidden=on;$('son').hidden=!on||!pin||!!err;$('soff').hidden=!on;$('scopy').hidden=!on||!pin||!!err;
+ $('st').textContent=on?(pin&&!err?'Đang đồng bộ':'Nhập mã PIN để mở sổ'):'Đồng bộ điện thoại và máy tính';$('sx').hidden=on;$('spl').hidden=on&&pin&&!err;$('sok').hidden=on&&pin&&!err;$('sno').textContent=on&&pin&&!err?'Đóng':'Để sau';
+ $('slink').textContent=location.origin+location.pathname+'#'+so}
+async function pull(){if(!sync||!pin||pulling)return;pulling=true;const g=gen;
+ try{const o=await remote('ds');if(g!==gen){pulling=false;return pull()}
+  const m=new Map();for(const x of o?.ds||[])if(/^[\w-]{1,60}$/.test(x?.id)&&typeof x.d?.t==='string')m.set(x.id,x.d);
+  for(const x of o?.xoa||[])if(box[x.id]&&!box[x.id].gone&&(box[x.id].up||0)<=x.up)delete box[x.id];
+  const K='ghichu:chuyen:'+so;if(!store.get(K,0)){const old=store.get('ghichu:so',{})||{},gone=new Map((o?.xoa||[]).map(x=>[x.id,x.up]));
+   for(const[id,n]of Object.entries(old))if(n&&typeof n.t==='string'&&!m.has(id)&&!box[id]&&!(gone.get(id)>=n.up))box[id]=n;store.set(K,1)}
+  server=m;store.set('ghichu:cho',box);cache();lastPull=Date.now();ready=true;warn('');where(`Đang đồng bộ với Google Sheet của bạn. Lần cuối lúc ${new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}.`);render();flush()}
+ catch(e){if(/pin|lock|nopin/.test(e?.code))ask(e.code);else if(!ready)warn('Chưa tải được ghi chú từ Google Sheet. Đang hiện bản đã lưu trên máy này, ghi chú mới sẽ tự gửi lên khi có mạng.')}
+ pulling=false}
+function online(use){sync=true;local=false;
+ col={doc:id=>({set:d=>remote('ghi',{id,d}),delete:up=>remote('xoa',{id,up})})};
+ server=new Map(Object.entries(store.get('ghichu:so',{})||{}).filter(([,n])=>n&&typeof n.t==='string'));loaded=asked=true;render();voice(use);
+ where('Đang mở sổ từ Google Sheet…');
+ if(!pin)ask('');else pull();
+ const again=()=>{if(!document.hidden&&Date.now()-lastPull>15000)pull()};
+ document.addEventListener('visibilitychange',again);addEventListener('focus',again);setInterval(()=>{if(!document.hidden)pull()},60000)}
+$('sync').onclick=()=>{syncUI('');$('sd').showModal()};
+$('sno').onclick=()=>$('sd').close();
+$('scopy').onclick=async()=>{try{await navigator.clipboard.writeText($('slink').textContent);toast('Đã sao chép link')}catch{toast('Trình duyệt không cho sao chép')}};
+$('soff').onclick=()=>{store.set('ghichu:ma','');store.set('ghichu:pin','');location.hash='';location.reload()};
+$('sf').onsubmit=async e=>{e.preventDefault();const u=$('surl').value.trim(),k=so||(u.match(/\/macros\/s\/([\w-]+)/)||[,u])[1],c=$('spin').value.trim();
+ if(!SO.test(k)){syncUI('Link chưa đúng. Hãy dán link ứng dụng web có dạng script.google.com/macros/s/…/exec');return}
+ if(!c){$('spin').focus();return}
+ $('sok').disabled=true;$('se').textContent='Đang kiểm tra…';
+ try{await remote('thu',{},k,c);const first=!so;so=k;pin=c;store.set('ghichu:ma',k);store.set('ghichu:pin',c);$('spin').value='';
+  if(first){location.reload();return}syncUI('');$('sd').close();toast('Đã mở sổ');tries=0;pull();flush()}
+ catch(err){syncUI(MSG[err?.code]||MSG.unavailable)}
+ $('sok').disabled=false};
 function standalone(use){
+ {const h=location.hash.slice(1);if(SO.test(h)){if(h!==store.get('ghichu:ma',''))store.set('ghichu:pin','');store.set('ghichu:ma',h);history.replaceState(null,'',location.pathname+location.search)}
+  so=store.get('ghichu:ma','');pin=store.get('ghichu:pin','');if(!SO.test(so))so=''}
+ $('sync').hidden=false;
+ if(so){dl={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:data.type||'application/json'})),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}};online(use);return}
  const K='ghichu:so',read=()=>{const v=store.get(K,{});return v&&typeof v==='object'?v:{}},save=o=>{if(!store.set(K,o))throw{code:'quota_exceeded'}};
  col={doc:id=>({set:async d=>{const o=read();o[id]=d;save(o)},delete:async()=>{const o=read();delete o[id];save(o)}})};
  const load=()=>{server=new Map(Object.entries(read()));render()};
  dl={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:data.type||'application/json'})),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}};
  loaded=ready=local=asked=true;load();addEventListener('storage',e=>{if(e.key===K)load()});flush();voice(use);
  if(store.set('ghichu:kt',1))navigator.storage?.persist?.().catch(()=>{});else warn('Trình duyệt này đang chặn lưu dữ liệu (có thể do chế độ ẩn danh). Ghi chú sẽ mất khi đóng trang.');
- where('Ghi chú chỉ nằm trên trình duyệt của máy này và không tự sang máy khác. Thỉnh thoảng bấm Sao lưu sổ để giữ một bản, và dùng Khôi phục để chuyển sang máy khác.')}
+ where('Ghi chú chỉ nằm trên trình duyệt của máy này. Bấm Đồng bộ điện thoại và máy tính để xem ở mọi máy, hoặc thỉnh thoảng bấm Sao lưu sổ để giữ một bản.')}
 async function connect(){
  const late=setTimeout(()=>{if(!ready)warn('Chưa mở được sổ. Ghi chú mới đang giữ tạm trên trình duyệt này.')},10000);
  const use=n=>Promise.resolve(window.claude?.use?.(n)).catch(()=>null);
